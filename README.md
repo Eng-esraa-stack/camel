@@ -9,12 +9,21 @@ A cleaned, unified dataset of 41 camel–vehicle collisions on South Sinai roads
 
 | الملف | الوصف |
 |---|---|
+| `index.html` | لوحة المؤشرات التفاعلية بخريطة القمر الصناعي (تعمل على GitHub Pages) |
 | `data/camel_accidents.csv` | الجدول الرئيسي، صف لكل حادث، عناوين إنجليزية، UTF-8 |
 | `data/camel_accidents.geojson` | نفس البيانات كنقاط جغرافية (GitHub يعرضها كخريطة مباشرة) |
 | `data/camel_accidents.xlsx` | نسخة إكسل بعناوين عربية + ملخص + قاموس + سجل تعديلات |
 | `data/ambulance_reports.csv` | 5 بلاغات إسعاف مع زمن الاستجابة (بدون بيانات شخصية) |
 | `docs/data_dictionary.md` | شرح الأعمدة وجدول توحيد المستشفيات |
 | `docs/change_log.md` | كل التصحيحات التي أُجريت على الملفات الأصلية |
+
+## تشغيل اللوحة على GitHub Pages
+
+1. من إعدادات المستودع: Settings ← Pages.
+2. اختاري Source: Deploy from a branch، ثم Branch: `main` والمجلد `/ (root)`، ثم Save.
+3. بعد دقيقة يظهر رابط اللوحة (`https://USER.github.io/REPO/`).
+
+اللوحة تقرأ `data/camel_accidents.csv` مباشرة، فأي تحديث للملف يظهر فيها تلقائياً. صور القمر الصناعي من Esri World Imagery وتحتاج اتصالاً بالإنترنت.
 
 ## الربط بلوحة المؤشرات / Connecting a dashboard
 

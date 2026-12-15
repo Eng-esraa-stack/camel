@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة مؤشرات حوادث الجمال - جنوب سيناء</title>
+<meta name="claude:search" content="لوحة مؤشرات تفاعلية لحوادث تصادم المركبات بالجمال على طرق جنوب سيناء من 2021 إلى 2026. فيها فلاتر للسنة والمدينة ونوع الطريق والمركبة، وكروت أعداد المصابين والوفيات، ورسوم شريطية ودائرية ومخطط للمواقع وجدول الحوادث. تشبه لوحات Power BI.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3f5f9;--card:#fff;--tx:#1b2433;--mu:#667085;--bd:#e2e7ef;--pr:#1f3864;--hd:#eaf0fb;--c1:#2f6fed;--c2:#e8830c;--c3:#12a37f;--c4:#8a94a6;--dn:#d92d20;--sea:#cfe3f5;--land:#efe9dc;--bdr:#a9a493;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1420;--card:#171f2e;--tx:#e8edf5;--mu:#97a3b8;--bd:#27324a;--pr:#9db8ee;--hd:#1d2840;--c1:#5b92ff;--c2:#f2a043;--c3:#34c79f;--c4:#8a94a6;--dn:#ff6b60;--sea:#12304a;--land:#263042;--bdr:#4a5670;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1420;--card:#171f2e;--tx:#e8edf5;--mu:#97a3b8;--bd:#27324a;--pr:#9db8ee;--hd:#1d2840;--c1:#5b92ff;--c2:#f2a043;--c3:#34c79f;--c4:#8a94a6;--dn:#ff6b60;--sea:#12304a;--land:#263042;--bdr:#4a5670;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:14px}
+.w{max-width:1200px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:20px;margin:0;color:var(--pr)}
+.sub{color:var(--mu);font-size:12px;margin-top:2px}
+button,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:12px}
+.bar b{font-size:12px;color:var(--mu)}
+.chip{padding:4px 12px;border-radius:99px}
+.chip.on,.on>.lb{background:var(--c1);color:#fff;border-color:var(--c1)}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;min-width:0}
+.kp .card .n{font-size:30px;font-weight:700;margin-top:4px}
+.kp .card .t{color:var(--mu);font-size:12px}
+.g{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+h2{font-size:14px;margin:0 0 10px;color:var(--pr)}
+.cols{display:flex;align-items:flex-end;gap:6px;height:150px}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;cursor:pointer;font-size:11px;color:var(--mu)}
+.col i{display:block;width:100%;max-width:38px;background:var(--c1);border-radius:4px 4px 0 0;min-height:2px}
+.col.off i{opacity:.3}.col span{color:var(--tx);font-weight:600}
+.hb{display:grid;grid-template-columns:110px 1fr 26px;gap:8px;align-items:center;margin:6px 0;cursor:pointer;font-size:12px}
+.hb i{display:block;height:12px;background:var(--c1);border-radius:6px}
+.hb.off{opacity:.35}
+.dn{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.lg{display:flex;align-items:center;gap:6px;margin:5px 0;cursor:pointer;font-size:12px}
+.lg u{width:10px;height:10px;border-radius:3px;display:inline-block}
+.map{width:100%;display:block;border-radius:8px}
+.pt{cursor:pointer;stroke:var(--card);stroke-width:1.2}
+.pt.d{stroke:var(--dn);stroke-width:2.5}
+.det{font-size:12px;line-height:1.7;margin-top:8px;min-height:62px;color:var(--mu)}
+.det b{color:var(--tx)}
+.tw{overflow-x:auto;max-height:360px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}
+td.pl{white-space:normal;min-width:220px}
+th{background:var(--hd);color:var(--pr);position:sticky;top:0}
+tr.hl td{background:var(--hd)}
+.em{padding:24px;text-align:center;color:var(--mu)}
+.ft{color:var(--mu);font-size:11px;margin-top:12px;text-align:center}
+.map{height:520px;background:#1c2a3a;z-index:0}
+.mw{position:relative}.mc{position:absolute;top:80px;left:10px;z-index:900;display:flex;flex-direction:column;gap:6px}.mc button{width:34px;height:34px;padding:0;font-size:18px;line-height:1;box-shadow:0 1px 4px #0003}
+.co{position:absolute;bottom:22px;right:8px;z-index:900;font-size:11px;color:var(--tx);background:var(--card);padding:2px 8px;border-radius:6px;opacity:.9}
+.pp-unused{position:absolute;transform:translate(-50%,calc(-100% - 14px));background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;font-size:12px;pointer-events:none;box-shadow:0 2px 8px #0004;white-space:nowrap}
+.mt{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:12px}
+.lgm{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--mu)}.lgm u{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:5px}
+.ct{fill:var(--tx);paint-order:stroke;stroke:var(--land);stroke-linejoin:round;font-weight:700;font-family:inherit}.sl{fill:var(--mu);font-style:italic;paint-order:stroke;stroke:var(--sea);stroke-linejoin:round;font-family:inherit}
+@media(max-width:820px){.kp{grid-template-columns:repeat(2,1fr)}.s4,.s5,.s6,.s7,.s8{grid-column:span 12}}
+</style>
+</head>
+<body>
+<div class="w">
+<header>
+ <div><h1>لوحة مؤشرات حوادث الجمال على الطرق</h1><div class="sub">جنوب سيناء - بيانات هيئة الإسعاف المصرية - <span id="rng"></span></div></div>
+ <div><button id="th">الوضع الليلي / النهاري</button> <button id="rs">إعادة ضبط الفلاتر</button></div>
+</header>
+<div class="bar"><b>السنة:</b><span id="fy"></span><b>المدينة:</b><select id="fc"></select><b>الطريق:</b><select id="fr"></select><b>المركبة:</b><select id="fv"></select></div>
+<div class="kp">
+ <div class="card"><div class="t">عدد الحوادث</div><div class="n" id="k1"></div></div>
+ <div class="card"><div class="t">إجمالي المصابين</div><div class="n" id="k2"></div></div>
+ <div class="card"><div class="t">إجمالي الوفيات</div><div class="n" id="k3" style="color:var(--dn)"></div></div>
+ <div class="card"><div class="t">متوسط المصابين لكل حادث</div><div class="n" id="k4"></div></div>
+</div>
+<div class="g">
+ <div class="card s6"><h2>الحوادث حسب السنة (اضغط للتصفية)</h2><div class="cols" id="cy"></div></div>
+ <div class="card s6"><h2>الحوادث حسب الشهر</h2><div class="cols" id="cm"></div></div>
+ <div class="card s4"><h2>حسب المدينة</h2><div id="cc"></div></div>
+ <div class="card s4"><h2>حسب نوع الطريق</h2><div class="dn"><svg id="dn" viewBox="0 0 36 36" width="130" height="130"></svg><div id="dl"></div></div></div>
+ <div class="card s4"><h2>حسب نوع المركبة</h2><div id="cv"></div></div>
+ <div class="card s8"><h2>خريطة القمر الصناعي لمواقع الحوادث</h2>
+ <div class="mt"><label>تلوين حسب <select id="cb"><option value="r">نوع الطريق</option><option value="i">عدد المصابين</option></select></label></div>
+ <div class="mw"><div id="mp" class="map"></div><div class="mc"><button id="zf" title="تكبير على الحوادث المعروضة">⌖</button><button id="zr" title="العرض الكامل">⌂</button></div><div class="co" id="co">--</div></div>
+ <div class="lgm" id="ml"></div></div>
+<div class="s4" style="display:flex;flex-direction:column;gap:12px"><div class="card"><h2>تفاصيل الحادث المحدد</h2><div class="det" id="dt"></div></div><div class="card"><h2>المستشفيات المستقبِلة</h2><div id="ch"></div></div></div>
+ <div class="card s12"><h2>سجل الحوادث <span id="tc" style="color:var(--mu);font-weight:400"></span></h2><div class="tw"><table><thead><tr><th>التاريخ</th><th>المدينة</th><th>المكان</th><th>الطريق</th><th>المركبة</th><th>مصابون</th><th>وفيات</th><th>مستشفى الإخلاء</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+</div>
+<div class="ft">تقرأ هذه الصفحة الملف data/camel_accidents.csv تلقائياً عند توفره، وإلا تعرض البيانات المدمجة. المصدر: ملفات بلاغات الإسعاف بعد التوحيد والتنظيف. صور الأقمار الصناعية: Esri World Imagery (Maxar, Earthstar Geographics). خريطة الشوارع: مساهمو OpenStreetMap. بيانات 2025 قد تكون غير مكتملة (حادثة واحدة فقط). جنسية المصابين غير متوفرة قبل 2022.</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+let D=[[1,"2021-05-05",2021,5,"شرم الشيخ","الطريق الجديد15ك من شرم الشيخ اتجاه الطور","دولي","ربع نقل",2,0,"مستشفى شرم الشيخ الدولي",27.8679,34.0546],[2,"2021-07-27",2021,7,"طور سيناء","بعد مفارق كاترين اتجاه الطور","دولي","ملاكي",6,0,"مستشفى أبو رديس المركزي",28.7088,33.3281],[3,"2021-09-20",2021,9,"رأس سدر","بعد عيون موسي اتجاه شرم الشيخ","دولي","ميكروباص",2,0,"مستشفى رأس سدر المركزي",29.8249,32.6779],[4,"2021-09-20",2021,9,"شرم الشيخ","الطريق الجديد قبل شرم الشيخ 18ك","دولي","أتوبيس",22,1,"مستشفى شرم الشيخ الدولي",27.8679,34.0546],[5,"2021-09-23",2021,9,"رأس سدر","امام مصنع جبس ابوزنيمة - الطريق الجديد","دولي","ميكروباص",3,0,"مستشفى رأس سدر المركزي",29.2574,32.8967],[6,"2021-09-27",2021,9,"رأس سدر","الطريق الجديد بين كارتة عيون موسي ومدينة راس سدر","دولي","ميكروباص",2,0,"مستشفى رأس سدر المركزي",29.7712,32.6886],[7,"2021-10-08",2021,10,"رأس سدر","الطريق الجديد قبل عيون موسي10ك من ناحية راس سدر","دولي","ملاكي",3,0,"مستشفى رأس سدر المركزي",29.7425,32.7112],[8,"2022-01-05",2022,1,"رأس سدر","الطريق الجديد بين عيون موسي وراس سدر","دولي","ملاكي",0,0,"لا يوجد مصابين",29.7712,32.6886],[9,"2022-05-08",2022,5,"أبو رديس","امام نقطه اسعاف حمام فرعون","ساحلي","ملاكي",2,0,"مستشفى أبو رديس المركزي",29.2024,32.9661],[10,"2022-07-05",2022,7,"طور سيناء","علي بعد 8 ك من الطور اتجاه شرم","ساحلي","أتوبيس",3,0,"مجمع الفيروز الطبي - طور سيناء",27.9572,33.8848],[11,"2022-08-07",2022,8,"نويبع","امام بنزينة وطنية - نويبع","ساحلي","ملاكي",1,0,"مستشفى نويبع",28.9804,34.6474],[12,"2022-08-11",2022,8,"سانت كاترين","بعد كمين سعال 2 ك اتجاه نويبع","داخلي","سيارة (غير محدد)",0,0,"لا يوجد مصابين",28.7886,34.2751],[13,"2022-08-18",2022,8,"طور سيناء","الطريق الجديد امام وادي الابيض مابين كارته الطور وكارته المفارق","دولي","ملاكي",4,0,"رفض النقل",28.179,33.8881],[14,"2022-09-12",2022,9,"رأس سدر","امام مصنع الجبس على الطريق الجديد","دولي","أتوبيس",9,0,"مستشفى أبو رديس المركزي",29.3676,32.9322],[15,"2022-09-12",2022,9,"رأس سدر","امام مصنع الجبس علي الطريق الجديد","دولي","أتوبيس",2,0,"مستشفى أبو رديس المركزي",29.3676,32.9322],[16,"2022-11-14",2022,11,"رأس سدر","الطريق الجديد بعد كارتة ابوصويرة اتجاه الشرم","دولي","ملاكي",1,0,"رفض النقل",29.5657,32.7517],[17,"2023-01-04",2023,1,"دهب","بعد كمين دهب ب10ك طريق سعال","ساحلي","سيارة (غير محدد)",1,0,"مستشفى دهب",27.9792,34.3375],[18,"2023-03-16",2023,3,"طور سيناء","بعد كارته الطور ب40ك أتجاه أبو رديس الطريق الجديد","دولي","ميكروباص",5,0,"مستشفى أبو رديس المركزي",28.8925,33.1883],[19,"2023-03-16",2023,3,"طور سيناء","بعد كارته الطور ب40ك أتجاه أبو رديس الطريق الجديد","دولي","ملاكي",6,0,"مستشفى أبو رديس المركزي",28.8925,33.1883],[20,"2023-04-23",2023,4,"طور سيناء","قبل مفارق كاترين ب10ك الطريق الجديد","دولي","ربع نقل",2,0,"مجمع الفيروز الطبي - طور سيناء",28.7092,33.329],[21,"2023-04-24",2023,4,"طور سيناء","بعد مفارق كاترين ب15ك أتجاه الطور الطريق الجديد","دولي","ملاكي",3,0,"رفض النقل",28.7091,33.3292],[22,"2023-04-25",2023,4,"طور سيناء","بعد كمين المفارق بحوالي 10ك أتجاه الطور الطريق الجديد","دولي","ملاكي",6,0,"رفض النقل",28.3365,33.6197],[23,"2023-08-26",2023,8,"طور سيناء","علي بعد حوالي 10ك من كارته مفارق كاترين أتجاه طور سيناء الطريق الجديد","دولي","ملاكي",1,0,"رفض النقل",28.2469,33.6231],[24,"2023-09-12",2023,9,"شرم الشيخ","بعد الطور ب50ك أتجاه الشرم الطريق الجديد مابين شرم والطور","دولي","ملاكي",0,1,"مستشفى شرم الشيخ الدولي",27.9574,33.8848],[25,"2023-11-10",2023,11,"نويبع","بنزينه وطنية مدخل الميناء بنويبع","ساحلي","ميكروباص",5,1,"مستشفى نويبع",28.9805,34.6461],[26,"2024-04-07",2024,4,"رأس سدر","ملفات أبو زنيمه بعد حمام فرعون علي الطريق الساحلي رأس سدر","ساحلي","ربع نقل",3,0,"مستشفى رأس سدر المركزي",29.2931,32.8693],[27,"2024-05-13",2024,5,"شرم الشيخ","الطريق الجديد قبل مدينه شرم الشيخ ب40ك","دولي","ملاكي",2,0,"مستشفى شرم الشيخ الدولي",28.0725,33.8861],[28,"2024-05-20",2024,5,"دهب","امام نقطه اسعاف وادي القط بعد دهب بحوالي 20ك اتجاه شرم الشيخ","ساحلي","ربع نقل",3,0,"مستشفى دهب",28.4569,34.4004],[29,"2024-09-19",2024,9,"رأس سدر","امام مصنع الجبس الطريق الجديد","دولي","ملاكي",1,0,"مستشفى رأس سدر المركزي",29.3631,32.9325],[30,"2024-09-28",2024,9,"سانت كاترين","امام نقطه اسعاف التحرير","ساحلي","سيارة (غير محدد)",4,0,"رفض النقل",28.8087,34.228],[31,"2024-09-28",2024,9,"طور سيناء","الطريق الجديد بعد كارته الطور ب30ك اتجاه أبو رديس الطريق الجديد","دولي","أتوبيس",3,0,"مجمع الفيروز الطبي - طور سيناء",28.4856,33.5539],[32,"2025-07-14",2025,7,"طور سيناء","قبل الطور 40ك اتجاه المفارق الطريق الجديد","دولي","ملاكي",2,0,"رفض النقل",28.3207,33.7197],[33,"2026-01-09",2026,1,"شرم الشيخ","الرويسات امام المركز الطبي","داخلي","ملاكي",1,0,"رفض النقل",27.9079,34.286],[34,"2026-03-18",2026,3,"شرم الشيخ","الطريق الجديد بعد راس محمد ب20ك اتجاه الطور","دولي","سيارة (غير محدد)",1,0,"مستشفى شرم الشيخ الدولي",27.8571,34.1206],[35,"2026-04-08",2026,4,"طور سيناء","امام الريف المصري حارة المتوجه الي شرم الشيخ الطريق الجديد","دولي","نقل",2,0,"مجمع الفيروز الطبي - طور سيناء",28.4467,33.5732],[36,"2026-04-18",2026,4,"دهب","طريق شرم دهب بعد كمين مدسوس اتجاه دهب","ساحلي","ملاكي",0,0,"لا يوجد مصابين",28.2809,34.3026],[37,"2026-04-22",2026,4,"طور سيناء","امام مطار الطور","داخلي","ملاكي",1,0,"مجمع الفيروز الطبي - طور سيناء",27.9811,34.3836],[38,"2026-05-16",2026,5,"طور سيناء","قبل الطور 30ك قبل الريف المصري اتجاه المفارق الطريق الجديد","دولي","ملاكي",3,0,"مجمع الفيروز الطبي - طور سيناء",28.4076,33.6175],[39,"2026-07-28",2026,7,"شرم الشيخ","الهضبه شارع مجلس المدينه امام فندق عايده","داخلي","تاكسي",1,0,"مستشفى شرم الشيخ الدولي",27.8651,34.3038],[40,"2026-10-01",2026,10,"شرم الشيخ","طريق الطور شرم قبل شرم الشيخ ب 40ك الطريق الجديد","دولي","ملاكي",0,1,"مستشفى شرم الشيخ الدولي",28.1222,33.8528],[41,"2026-11-17",2026,11,"رأس سدر","قبل كمين عيون موسي بحوالي 15 ك","ساحلي","سيارة (غير محدد)",2,0,"مستشفى رأس سدر المركزي",29.8116,32.6873]].map(r=>({id:r[0],d:r[1],y:r[2],m:r[3],c:r[4],p:r[5],r:r[6],v:r[7],i:r[8],k:r[9],h:r[10],la:r[11],lo:r[12]}));
+const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const RC={'ساحلي':'var(--c1)','دولي':'var(--c2)','داخلي':'var(--c3)','غير محدد':'var(--c4)'};
+const F={y:new Set(),c:'',r:'',v:''};let SEL=null;
+const $=s=>document.getElementById(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fl=skip=>D.filter(x=>(skip==='y'||!F.y.size||F.y.has(x.y))&&(skip==='c'||!F.c||x.c===F.c)&&(skip==='r'||!F.r||x.r===F.r)&&(skip==='v'||!F.v||x.v===F.v));
+const cnt=(a,k)=>{const m=new Map();a.forEach(x=>m.set(x[k],(m.get(x[k])||0)+1));return m};
+const srt=m=>[...m].sort((a,b)=>b[1]-a[1]);
+const sum=(a,k)=>a.reduce((s,x)=>s+x[k],0);
+let yrs=[];
+function opts(id,k,label){const s=$(id);s.innerHTML='<option value="">'+label+'</option>'+[...new Set(D.map(x=>x[k]))].sort().map(v=>'<option>'+esc(v)+'</option>').join('');s.onchange=()=>{F[id.slice(1)==='c'?'c':id.slice(1)==='r'?'r':'v']=s.value;SEL=null;draw()}}
+function initUI(){yrs=[...new Set(D.map(x=>x.y))].sort();$('rng').textContent=D[0].d+' إلى '+D[D.length-1].d;opts('fc','c','كل المدن');opts('fr','r','كل الأنواع');opts('fv','v','كل المركبات');F.y.clear();F.c=F.r=F.v='';SEL=null;LASTK='';draw()}
+function tog(k,v){if(!(k in F))return;F[k]=F[k]===v?'':v;$('f'+k).value=F[k];SEL=null;draw()}
+function hbars(el,m,k,max){const e=srt(m),mx=Math.max(1,...e.map(x=>x[1]));
+ $(el).innerHTML=e.length?e.map(([l,n])=>`<div class="hb ${F[k]&&F[k]!==l?'off':''}" data-k="${k}" data-v="${esc(l)}"><span>${esc(l)}</span><i style="width:${n/mx*100}%"></i><b>${n}</b></div>`).join(''):'<div class="em">لا توجد بيانات</div>';
+ $(el).onclick=ev=>{const b=ev.target.closest('[data-k]');if(b)tog(b.dataset.k,b.dataset.v)}}
+const IC=n=>n===0?'#8a94a6':n<=2?'#f2c14e':n<=5?'#e8830c':'#d92d20';
+let MAP,LG,MK={},LASTK='';
+const redraw=()=>drawMap(fl());
+function fitPts(a){if(!a.length)return;MAP.fitBounds(L.latLngBounds(a.map(x=>[x.la,x.lo])),{padding:[40,40],maxZoom:12})}
+function initMap(){
+ const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'صور: Esri, Maxar, Earthstar Geographics'});
+ const lab=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:18});
+ const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
+ MAP=L.map('mp',{layers:[sat,lab]}).setView([28.7,33.6],8);
+ L.control.layers({'قمر صناعي':sat,'خريطة شوارع':osm},{'أسماء الأماكن':lab}).addTo(MAP);
+ L.control.scale({imperial:false}).addTo(MAP);
+ LG=L.layerGroup().addTo(MAP);
+ MAP.on('mousemove',e=>{$('co').textContent=e.latlng.lat.toFixed(4)+'° N , '+e.latlng.lng.toFixed(4)+'° E'});
+ MAP.on('click',()=>{if(SEL){SEL=null;draw()}});
+ $('zf').onclick=()=>fitPts(fl());
+ $('zr').onclick=()=>fitPts(D);
+ $('cb').onchange=redraw;
+ window.addEventListener('resize',()=>MAP.invalidateSize());
+}
+function drawMap(a){
+ if(!MAP)initMap();
+ const mode=$('cb').value,col=x=>mode==='r'?RC[x.r]:IC(x.i);
+ LG.clearLayers();MK={};
+ [...a].sort((p,q)=>q.i-p.i).forEach(x=>{
+  const m=L.circleMarker([x.la,x.lo],{radius:5+Math.sqrt(x.i)*2.6,fillColor:col(x),fillOpacity:.85,color:x.k?'#ff3b30':'#fff',weight:x.k?4:1.5,bubblingMouseEvents:false})
+   .bindPopup('<b>'+esc(x.c)+'</b> - '+x.d+'<br>'+esc(x.v)+' | مصابون '+x.i+' | وفيات '+x.k,{autoPan:false}).addTo(LG);
+  m.on('click',()=>{SEL=x.id;draw()});MK[x.id]=m});
+ const k=JSON.stringify([...F.y,F.c,F.r,F.v]);if(k!==LASTK){LASTK=k;fitPts(a.length?a:D)}
+ if(SEL&&MK[SEL])MK[SEL].openPopup();
+ $('ml').innerHTML=(mode==='r'?Object.keys(RC).map(k=>'<span><u style="background:'+RC[k]+'"></u>'+k+'</span>'):[['0',0],['1-2',1],['3-5',3],['6+',6]].map(([n,v])=>'<span><u style="background:'+IC(v)+'"></u>'+n+' مصاب</span>')).join('')+'<span>حجم الدائرة = المصابون، والحلقة الحمراء = وفاة</span>';
+ const s=SEL&&a.find(x=>x.id===SEL);
+ $('dt').innerHTML=s?'<b>'+s.d+'</b> - '+esc(s.c)+' - '+esc(s.v)+'<br>'+esc(s.p)+'<br>الطريق: '+esc(s.r)+' | مصابون: <b>'+s.i+'</b> | وفيات: <b>'+s.k+'</b><br>المستشفى: '+esc(s.h):'اضغطي على أي نقطة في الخريطة لعرض تفاصيل الحادث.'}
+function parseCsv(t){const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==','){r.push(c);c=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);c='';if(r.length>1||r[0])rows.push(r);r=[]}else c+=ch}if(c||r.length){r.push(c);rows.push(r)}
+ const h=rows.shift().map(s=>s.replace(/^\ufeff/,''));return rows.filter(x=>x.length>5).map(x=>{const o={};h.forEach((k,i)=>o[k]=x[i]);return{id:+o.id,d:o.incident_date,y:+o.year,m:+o.month_no,c:o.city,p:o.incident_location,r:o.road_type,v:o.vehicle_type,i:+o.injured_total,k:+o.deaths_total,h:o.hospital,la:+o.latitude,lo:+o.longitude}})}
+function draw(){
+ const a=fl();
+ $('k1').textContent=a.length;$('k2').textContent=sum(a,'i');$('k3').textContent=sum(a,'k');$('k4').textContent=a.length?(sum(a,'i')/a.length).toFixed(1):'0';
+ // years
+ const cy=cnt(fl('y'),'y'),my=Math.max(1,...[...cy.values()]);
+ $('cy').innerHTML=yrs.map(y=>{const n=cy.get(y)||0;return `<div class="col ${F.y.size&&!F.y.has(y)?'off':''}" data-y="${y}"><span>${n}</span><i style="height:${n/my*100*.8}%"></i>${y}</div>`}).join('');
+ $('cy').onclick=ev=>{const b=ev.target.closest('[data-y]');if(!b)return;const y=+b.dataset.y;F.y.has(y)?F.y.delete(y):F.y.add(y);SEL=null;draw()};
+ // months
+ const cm=cnt(a,'m'),mm=Math.max(1,...[...cm.values()]);
+ $('cm').innerHTML=MN.map((n,i)=>{const v=cm.get(i+1)||0;return `<div class="col"><span>${v||''}</span><i style="height:${v/mm*100*.8}%;background:var(--c3)"></i>${n.slice(0,3)}</div>`}).join('');
+ hbars('cc',cnt(fl('c'),'c'),'c');hbars('cv',cnt(fl('v'),'v'),'v');hbars('ch',cnt(fl().filter(x=>x.h!=='لا يوجد مصابين'),'h'),'h');
+ // donut
+ const rm=cnt(fl('r'),'r'),tot=[...rm.values()].reduce((s,x)=>s+x,0);let off=25,svg='<circle cx="18" cy="18" r="15.9155" fill="none" stroke="var(--bd)" stroke-width="5"/>';
+ srt(rm).forEach(([l,n])=>{const p=n/tot*100;svg+=`<circle cx="18" cy="18" r="15.9155" fill="none" stroke="${RC[l]}" stroke-width="5" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${off}" opacity="${F.r&&F.r!==l?.3:1}"/>`;off-=p});
+ $('dn').innerHTML=svg+`<text x="18" y="19.5" text-anchor="middle" style="font-size:7px;fill:var(--tx);font-weight:700">${tot}</text>`;
+ $('dl').innerHTML=srt(rm).map(([l,n])=>`<div class="lg" data-k="r" data-v="${esc(l)}"><u style="background:${RC[l]}"></u>${esc(l)} (${n})</div>`).join('');
+ $('dl').onclick=ev=>{const b=ev.target.closest('[data-k]');if(b)tog('r',b.dataset.v)};
+ drawMap(a);
+ // table
+ $('tc').textContent='('+a.length+' حادث)';
+ $('tb').innerHTML=a.length?[...a].reverse().map(x=>`<tr class="${x.id===SEL?'hl':''}"><td>${x.d}</td><td>${esc(x.c)}</td><td class="pl">${esc(x.p)}</td><td>${esc(x.r)}</td><td>${esc(x.v)}</td><td>${x.i}</td><td>${x.k}</td><td>${esc(x.h)}</td></tr>`).join(''):'<tr><td colspan="8" class="em">لا توجد حوادث بهذه الفلاتر</td></tr>';
+ // year chips
+ $('fy').innerHTML=yrs.map(y=>`<button class="chip ${F.y.has(y)?'on':''}" data-y="${y}">${y}</button>`).join('');
+ $('fy').onclick=ev=>{const b=ev.target.closest('[data-y]');if(!b)return;const y=+b.dataset.y;F.y.has(y)?F.y.delete(y):F.y.add(y);SEL=null;draw()};
+}
+$('rs').onclick=()=>{F.y.clear();F.c=F.r=F.v='';['fc','fr','fv'].forEach(i=>$(i).value='');SEL=null;draw()};
+$('th').onclick=()=>{const r=document.documentElement,dk=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dk?'light':'dark'};
+initUI();
+fetch('data/camel_accidents.csv').then(r=>r.ok?r.text():Promise.reject()).then(x=>{const n=parseCsv(x);if(n.length){D=n;initUI()}}).catch(()=>{});
+</script>
+</body>
+</html>
